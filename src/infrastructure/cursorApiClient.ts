@@ -48,7 +48,7 @@ export class HttpCursorApiClient implements CursorApiClient {
         case 404: {
           // Provide richer guidance for common confusion points
           let message = "Resource not found.";
-          if (endpoint.includes("/agents/models")) {
+          if (endpoint === "/models" || endpoint.includes("/models")) {
             message = "Models endpoint not available or authentication failed. Verify CURSOR_API_KEY and account access.";
           } else if (endpoint.startsWith("/agents")) {
             message = "Requested resource not found. If launching an agent, verify repository URL format (https://github.com/owner/repo) and that the Cursor GitHub App is installed on the repository.";
@@ -98,7 +98,7 @@ export class HttpCursorApiClient implements CursorApiClient {
   }
 
   async listModels(): Promise<object> {
-    return this.makeRequest("/agents/models");
+    return this.makeRequest("/models");
   }
 
   async addFollowup(agentId: string, input: object): Promise<object> {
