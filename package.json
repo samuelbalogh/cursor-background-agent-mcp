@@ -45,6 +45,9 @@
   "bugs": {
     "url": "https://github.com/samuelbalogh/cursor-background-agent-mcp/issues"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "ajv": "^8.17.1",
     "express": "^4.21.1"
