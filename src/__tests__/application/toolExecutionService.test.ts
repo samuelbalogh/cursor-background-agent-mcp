@@ -14,6 +14,7 @@ describe('CursorToolExecutionService', () => {
       addFollowup: jest.fn(),
       getAgentConversation: jest.fn(),
       getAgentStatus: jest.fn(),
+      listRepositories: jest.fn(),
     };
 
     service = new CursorToolExecutionService(mockCursorClient);

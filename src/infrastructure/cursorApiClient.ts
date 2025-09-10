@@ -112,4 +112,27 @@ export class HttpCursorApiClient implements CursorApiClient {
   async getAgentStatus(agentId: string): Promise<object> {
     return this.makeRequest(`/agents/${agentId}`);
   }
+  /**
+   * List GitHub repositories accessible to the authenticated user.
+   * This endpoint is rate-limited: 1/minute, 30/hour per user.
+   * May take tens of seconds to respond for users with many repos.
+   * Returns: { repositories: [...] }
+   * Throws gracefully on rate limit or unavailability.
+   */
+  async listRepositories(): Promise<object> {
+    try {
+      // No body for GET
+      return await this.makeRequest("/repositories");
+    } catch (error: any) {
+      // Handle rate limit and slow response gracefully
+      if (error?.code === "RATE_LIMITED" || error?.message?.includes("rate limit")) {
+        return { error: "Rate limit exceeded. Please try again later." };
+      }
+      if (error?.message?.includes("timeout") || error?.message?.includes("unavailable")) {
+        return { error: "Repository information is temporarily unavailable. Please try again later." };
+      }
+      // Re-throw other errors
+      throw error;
+    }
+  }
 }

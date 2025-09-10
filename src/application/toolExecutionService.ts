@@ -51,6 +51,9 @@ export class CursorToolExecutionService implements ToolExecutor {
         const statusInput = input as { agentId: string };
         return this.cursorClient.getAgentStatus(statusInput.agentId);
       
+      case "listRepositories":
+        return this.cursorClient.listRepositories();
+
       default:
         throw new Error(`Unknown tool: ${tool}`);
     }

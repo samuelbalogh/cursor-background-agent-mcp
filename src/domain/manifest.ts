@@ -196,6 +196,19 @@ export const manifest: MCPManifest = {
         required: ["id", "name", "status", "source", "target", "createdAt"]
       }
     }
+  ,
+    {
+      name: "listRepositories",
+      description: "Retrieve a list of GitHub repositories accessible to the authenticated user. This endpoint is rate-limited: 1/minute, 30/hour per user. May take tens of seconds to respond for users with many repos. Handles unavailability gracefully.",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      outputSchema: {
+        type: "object",
+        properties: {
+          repositories: { type: "array", items: { type: "object" } },
+          error: { type: "string" }
+        }
+      }
+    }
   ],
   resources: []
 };
