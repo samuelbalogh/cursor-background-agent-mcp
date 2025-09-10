@@ -1,6 +1,6 @@
 {
   "name": "cursor-background-agent-mcp-server",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP Server for Cursor Background Agents API - run autonomous coding agents from any MCP client",
   "main": "dist/mcpStdioServer.js",
   "bin": {
