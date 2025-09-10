@@ -62,9 +62,10 @@ npm run build
 ```json
 {
   "cursor-background-agents": {
-    "command": "node",
+    "command": "npx",
     "args": [
-      "/FULL/PATH/TO/cursor-background-agent-mcp/dist/mcpStdioServer.js"
+      "-y",
+      "cursor-background-agent-mcp-server"
     ],
     "env": {
       "CURSOR_API_KEY": "your-actual-cursor-api-key-here"
@@ -77,30 +78,19 @@ npm run build
     ],
     "alwaysAllow": [
       "getAgentStatus",
-      "getAgentConversation"
+      "getAgentConversation",
+      "listAgents",
+      "listModels",
+      "listRepositories"
     ]
   }
 }
 ```
 
-**📝 Replace `/FULL/PATH/TO/` with your actual path!** Get it with:
-```bash
-cd cursor-background-agent-mcp && pwd
-# Use the output + /dist/mcpStdioServer.js
-```
+**📝 Now uses `npx -y` for easy setup!**
+No need to build or specify a full path—just ensure you have [Node.js](https://nodejs.org/) and npm installed.
 
 4. **Start using the tools** in your Kilo Code chat! The server will automatically start when needed.
-
-**🔮 Future: Once published to npm, you'll be able to use `npx` instead:**
-```json
-{
-  "cursor-background-agents": {
-    "command": "npx",
-    "args": ["-y", "cursor-background-agent-mcp-server"],
-    "env": {"CURSOR_API_KEY": "your-key"}
-  }
-}
-```
 
 ### Option 2: Manual Installation
 
