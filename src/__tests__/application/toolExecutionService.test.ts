@@ -1,5 +1,6 @@
 import { CursorToolExecutionService } from '../../application/toolExecutionService';
 import { CursorApiClient } from '../../infrastructure';
+import { MCPErrorImpl, MCP_ERROR_CODES } from '../../domain/errors';
 
 describe('CursorToolExecutionService', () => {
   let service: CursorToolExecutionService;
@@ -33,6 +34,42 @@ describe('CursorToolExecutionService', () => {
 
         expect(mockCursorClient.launchAgent).toHaveBeenCalledWith(input);
         expect(result).toEqual(mockResponse);
+      });
+
+      it('should throw INVALID_INPUT for invalid repository URL', async () => {
+        const badInput = {
+          prompt: { text: 'Create a test file' },
+          source: { repository: 'owner/repo', ref: 'main' } // not a full https GitHub URL
+        } as any;
+
+        await expect(service.execute('launchAgent', badInput))
+          .rejects.toBeInstanceOf(MCPErrorImpl);
+
+        try {
+          await service.execute('launchAgent', badInput);
+        } catch (error) {
+          const mcpError = error as MCPErrorImpl;
+          expect(mcpError.code).toBe(MCP_ERROR_CODES.INVALID_INPUT);
+          expect(mcpError.message).toEqual(expect.stringContaining('Invalid source.repository'));
+        }
+      });
+
+      it('should throw INVALID_INPUT when ref is missing', async () => {
+        const badInput = {
+          prompt: { text: 'Create a test file' },
+          source: { repository: 'https://github.com/test/repo' } // missing ref
+        } as any;
+
+        await expect(service.execute('launchAgent', badInput))
+          .rejects.toBeInstanceOf(MCPErrorImpl);
+
+        try {
+          await service.execute('launchAgent', badInput);
+        } catch (error) {
+          const mcpError = error as MCPErrorImpl;
+          expect(mcpError.code).toBe(MCP_ERROR_CODES.INVALID_INPUT);
+          expect(mcpError.message).toEqual(expect.stringContaining('Missing source.ref'));
+        }
       });
     });
 

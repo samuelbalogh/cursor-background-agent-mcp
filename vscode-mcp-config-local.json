@@ -1,0 +1,21 @@
+{
+  "cursor-background-agents": {
+    "command": "node",
+    "args": [
+      "/workspaces/cursor-background-agent-mcp/dist/mcpStdioServer.js"
+    ],
+    "env": {
+      "CURSOR_API_KEY": "YOUR_CURSOR_API_KEY_HERE"
+    },
+    "disabled": false,
+    "autoApprove": [
+      "launchAgent",
+      "listAgents",
+      "listModels"
+    ],
+    "alwaysAllow": [
+      "getAgentStatus",
+      "getAgentConversation"
+    ]
+  }
+}

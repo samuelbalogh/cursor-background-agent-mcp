@@ -8,7 +8,7 @@ export const manifest: MCPManifest = {
   tools: [
     {
       name: "launchAgent",
-      description: "Start a new background agent to work on a repository.",
+      description: "Start a new background agent to work on a repository. IMPORTANT: The repository parameter must be a full GitHub URL (e.g., 'https://github.com/owner/repo') and you must have access to it with the Cursor GitHub App installed.",
       inputSchema: {
         type: "object",
         properties: {
@@ -40,8 +40,15 @@ export const manifest: MCPManifest = {
           source: {
             type: "object",
             properties: {
-              repository: { type: "string" },
-              ref: { type: "string" }
+              repository: {
+                type: "string",
+                description: "Full GitHub repository URL in format: https://github.com/owner/repo-name. You must have access to this repository with the Cursor GitHub App installed.",
+                pattern: "^https://github\\.com/[^/]+/[^/]+$"
+              },
+              ref: {
+                type: "string",
+                description: "Git branch or commit reference (usually 'main' or 'master')"
+              }
             },
             required: ["repository", "ref"]
           }
@@ -65,16 +72,16 @@ export const manifest: MCPManifest = {
           text: "Add a README.md file with installation instructions"
         },
         source: {
-          repository: "https://github.com/your-org/your-repo",
+          repository: "https://github.com/microsoft/vscode",
           ref: "main"
         }
       },
       exampleOutput: {
-        id: "bc_abc123",
+        id: "bc-1eb2cd96-aa10-46a1-a4d9-dc5c911374f6",
         name: "Add README Documentation",
         status: "CREATING",
-        source: { repository: "https://github.com/your-org/your-repo", ref: "main" },
-        target: { branchName: "cursor/add-readme-1234", url: "https://cursor.com/agents?id=bc_abc123", autoCreatePr: false },
+        source: { repository: "https://github.com/microsoft/vscode", ref: "main" },
+        target: { branchName: "cursor/add-readme-1234", url: "https://cursor.com/agents?id=bc-1eb2cd96-aa10-46a1-a4d9-dc5c911374f6", autoCreatePr: false },
         createdAt: "2024-01-15T10:30:00Z"
       }
     },
@@ -93,7 +100,7 @@ export const manifest: MCPManifest = {
     },
     {
       name: "listModels",
-      description: "Retrieve a list of recommended models for background agents.",
+      description: "Retrieve a list of recommended AI models that can be used for background agents. Note: This requires valid authentication.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       outputSchema: {
         type: "object",

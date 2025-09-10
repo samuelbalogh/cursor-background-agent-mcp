@@ -1,14 +1,18 @@
 import { HttpCursorApiClient } from '../../infrastructure/cursorApiClient';
 import { MCPErrorImpl, MCP_ERROR_CODES } from '../../domain/errors';
 
-// Mock fetch
-const mockFetch = global.fetch as jest.MockedFunction<typeof fetch>;
+// Ensure global.fetch is mocked only once
+const mockFetch = (global.fetch as jest.MockedFunction<typeof fetch>) || (jest.fn() as any);
+(global.fetch as any) = mockFetch;
+
+// Mock fetch - removed duplicate declaration (handled above)
 
 describe('HttpCursorApiClient', () => {
   let client: HttpCursorApiClient;
   const mockApiKey = 'test-api-key';
 
   beforeEach(() => {
+    jest.clearAllMocks();
     client = new HttpCursorApiClient(mockApiKey);
   });
 
@@ -83,31 +87,31 @@ describe('HttpCursorApiClient', () => {
       {
         status: 401,
         expectedCode: MCP_ERROR_CODES.AUTHENTICATION_FAILED,
-        expectedMessage: 'Invalid API key or authentication failed',
+        expectedMessageIncludes: 'Invalid API key or authentication failed',
       },
       {
         status: 429,
         expectedCode: MCP_ERROR_CODES.RATE_LIMITED,
-        expectedMessage: 'Rate limit exceeded',
+        expectedMessageIncludes: 'Rate limit exceeded',
       },
       {
         status: 503,
         expectedCode: MCP_ERROR_CODES.SERVICE_UNAVAILABLE,
-        expectedMessage: 'Cursor API service unavailable',
+        expectedMessageIncludes: 'Cursor API service unavailable',
       },
       {
         status: 408,
         expectedCode: MCP_ERROR_CODES.TIMEOUT,
-        expectedMessage: 'Request timeout',
+        expectedMessageIncludes: 'Request timeout',
       },
       {
         status: 500,
         expectedCode: MCP_ERROR_CODES.INTERNAL_ERROR,
-        expectedMessage: 'Cursor API error: 500 Internal Server Error',
+        expectedMessageIncludes: 'Cursor API error: 500 Internal Server Error',
       },
     ];
 
-    testCases.forEach(({ status, expectedCode, expectedMessage }) => {
+    testCases.forEach(({ status, expectedCode, expectedMessageIncludes }) => {
       it(`should handle ${status} error correctly`, async () => {
         const errorText = 'API Error';
         const mockResponse = {
@@ -125,13 +129,39 @@ describe('HttpCursorApiClient', () => {
           expect(error).toBeInstanceOf(MCPErrorImpl);
           const mcpError = error as MCPErrorImpl;
           expect(mcpError.code).toBe(expectedCode);
-          expect(mcpError.message).toBe(expectedMessage);
-          expect(mcpError.details).toEqual({
-            status,
-            details: errorText
-          });
+          expect(mcpError.message).toEqual(expect.stringContaining(expectedMessageIncludes));
+          // details now include endpoint; assert fields rather than exact object
+          expect(mcpError.details).toHaveProperty('status', status);
+          expect(mcpError.details).toHaveProperty('details', errorText);
+          expect(mcpError.details).toHaveProperty('endpoint', '/agents');
         }
       });
+    });
+
+    it('should map 404 to RESOURCE_NOT_FOUND with guidance and endpoint', async () => {
+      const errorText = JSON.stringify({ error: 'Not found' });
+      const mockResponse = {
+        ok: false,
+        status: 404,
+        statusText: 'Not Found',
+        text: jest.fn().mockResolvedValue(errorText),
+      };
+      mockFetch.mockResolvedValueOnce(mockResponse as any);
+
+      try {
+        await client.listAgents();
+        fail('Expected an error to be thrown');
+      } catch (error) {
+        expect(error).toBeInstanceOf(MCPErrorImpl);
+        const mcpError = error as MCPErrorImpl;
+        expect(mcpError.code).toBe(MCP_ERROR_CODES.RESOURCE_NOT_FOUND);
+        expect(typeof mcpError.message).toBe('string');
+        expect(mcpError.details).toEqual({
+          status: 404,
+          details: { error: 'Not found' },
+          endpoint: '/agents',
+        });
+      }
     });
   });
 

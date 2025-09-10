@@ -27,38 +27,61 @@ export class HttpCursorApiClient implements CursorApiClient {
 
     if (!response.ok) {
       const errorText = await response.text();
-      
-      // Map HTTP status codes to appropriate MCP errors
+
+      // Attempt to parse error body for more helpful details
+      let parsed: any = undefined;
+      try {
+        parsed = JSON.parse(errorText);
+      } catch {
+        // non-JSON error body
+      }
+      const details = parsed ?? errorText;
+
+      // Map HTTP status codes to appropriate MCP errors with guidance
       switch (response.status) {
         case 401:
           throw new MCPErrorImpl(
             MCP_ERROR_CODES.AUTHENTICATION_FAILED,
-            "Invalid API key or authentication failed",
-            { status: response.status, details: errorText }
+            "Invalid API key or authentication failed. Ensure CURSOR_API_KEY is set and valid.",
+            { status: response.status, details, endpoint }
           );
+        case 404: {
+          // Provide richer guidance for common confusion points
+          let message = "Resource not found.";
+          if (endpoint.includes("/agents/models")) {
+            message = "Models endpoint not available or authentication failed. Verify CURSOR_API_KEY and account access.";
+          } else if (endpoint.startsWith("/agents")) {
+            message = "Requested resource not found. If launching an agent, verify repository URL format (https://github.com/owner/repo) and that the Cursor GitHub App is installed on the repository.";
+          }
+          throw new MCPErrorImpl(
+            MCP_ERROR_CODES.RESOURCE_NOT_FOUND,
+            message,
+            { status: response.status, details, endpoint }
+          );
+        }
         case 429:
           throw new MCPErrorImpl(
             MCP_ERROR_CODES.RATE_LIMITED,
             "Rate limit exceeded",
-            { status: response.status, details: errorText }
+            { status: response.status, details, endpoint }
           );
         case 503:
           throw new MCPErrorImpl(
             MCP_ERROR_CODES.SERVICE_UNAVAILABLE,
             "Cursor API service unavailable",
-            { status: response.status, details: errorText }
+            { status: response.status, details, endpoint }
           );
         case 408:
           throw new MCPErrorImpl(
             MCP_ERROR_CODES.TIMEOUT,
             "Request timeout",
-            { status: response.status, details: errorText }
+            { status: response.status, details, endpoint }
           );
         default:
           throw new MCPErrorImpl(
             MCP_ERROR_CODES.INTERNAL_ERROR,
             `Cursor API error: ${response.status} ${response.statusText}`,
-            { status: response.status, details: errorText }
+            { status: response.status, details, endpoint }
           );
       }
     }

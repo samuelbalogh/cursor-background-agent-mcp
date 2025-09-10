@@ -42,11 +42,19 @@ The server follows clean architecture principles with clear dependency inversion
 
 ### Option 1: Use with VS Code / Kilo Code Extension (Recommended)
 
-The easiest way to use this MCP server is with VS Code and the Kilo Code extension:
+**⚠️ IMPORTANT: Since this package isn't published to npm yet, use the local configuration below:**
 
-1. **Get your Cursor API key** from [Cursor Dashboard → Integrations](https://cursor.com/dashboard?tab=integrations)
+1. **Build the project:**
+```bash
+git clone <this-repo>
+cd cursor-background-agent-mcp
+npm install
+npm run build
+```
 
-2. **Add to your MCP settings** in VS Code:
+2. **Get your Cursor API key** from [Cursor Dashboard → Integrations](https://cursor.com/dashboard?tab=integrations)
+
+3. **Add to your MCP settings** in VS Code:
    - Open VS Code
    - Go to the Kilo Code extension settings
    - Add this configuration to your `mcp_settings.json`:
@@ -54,13 +62,12 @@ The easiest way to use this MCP server is with VS Code and the Kilo Code extensi
 ```json
 {
   "cursor-background-agents": {
-    "command": "npx",
+    "command": "node",
     "args": [
-      "-y",
-      "cursor-background-agent-mcp-server"
+      "/FULL/PATH/TO/cursor-background-agent-mcp/dist/mcpStdioServer.js"
     ],
     "env": {
-      "CURSOR_API_KEY": "your-cursor-api-key-here"
+      "CURSOR_API_KEY": "your-actual-cursor-api-key-here"
     },
     "disabled": false,
     "autoApprove": [
@@ -76,7 +83,24 @@ The easiest way to use this MCP server is with VS Code and the Kilo Code extensi
 }
 ```
 
-3. **Start using the tools** in your Kilo Code chat! The server will automatically start when needed.
+**📝 Replace `/FULL/PATH/TO/` with your actual path!** Get it with:
+```bash
+cd cursor-background-agent-mcp && pwd
+# Use the output + /dist/mcpStdioServer.js
+```
+
+4. **Start using the tools** in your Kilo Code chat! The server will automatically start when needed.
+
+**🔮 Future: Once published to npm, you'll be able to use `npx` instead:**
+```json
+{
+  "cursor-background-agents": {
+    "command": "npx",
+    "args": ["-y", "cursor-background-agent-mcp-server"],
+    "env": {"CURSOR_API_KEY": "your-key"}
+  }
+}
+```
 
 ### Option 2: Manual Installation
 
