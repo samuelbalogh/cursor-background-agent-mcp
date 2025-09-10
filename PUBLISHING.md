@@ -1,10 +1,83 @@
 # Publishing Guide
 
-## Local Testing (Immediate Use)
+## Automated Publishing via GitHub Releases (Recommended)
 
-Since the package isn't published to npm yet, use the local configuration:
+This package uses GitHub Actions to automatically publish to npm when a GitHub Release is published.
 
-### Step 1: Replace the path in your `mcp_settings.json`
+### Prerequisites for Maintainers
+
+1. **npm account** with publish rights to the `cursor-background-agent-mcp-server` package
+2. **NPM_TOKEN repository secret** configured in GitHub:
+   - Go to [GitHub repository settings](https://github.com/samuelbalogh/cursor-background-agent-mcp/settings/secrets/actions)
+   - Add a new repository secret named `NPM_TOKEN`
+   - Value should be an npm access token with publish permissions
+   - Create npm token at: https://www.npmjs.com/settings/tokens
+
+### Publishing Process
+
+1. **Update the version** in `package.json` following semantic versioning
+2. **Create a GitHub Release**:
+   - Go to [GitHub Releases](https://github.com/samuelbalogh/cursor-background-agent-mcp/releases)
+   - Click "Create a new release"
+   - Create a new tag that matches the version in `package.json` (e.g., `v1.0.0`)
+   - Add release notes describing the changes
+   - Click "Publish release"
+3. **Automated workflow** will trigger and:
+   - Build the package using `npm ci`
+   - Run tests and build via `prepublishOnly` script
+   - Publish to npm with provenance metadata
+   - Package will be available at: https://www.npmjs.com/package/cursor-background-agent-mcp-server
+
+### GitHub Actions Workflow
+
+The automated publish workflow is located at:
+```
+.github/workflows/publish-npm.yml
+```
+
+```yaml
+name: Publish Package to npm
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm publish --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+### Reference
+
+Based on the official GitHub documentation: [Publishing Node.js packages](https://docs.github.com/en/actions/tutorials/publish-packages/publish-nodejs-packages)
+
+## Local Testing (Development Use)
+
+For local development and testing before publishing:
+
+### Step 1: Build the project
+```bash
+git clone https://github.com/samuelbalogh/cursor-background-agent-mcp.git
+cd cursor-background-agent-mcp
+npm install
+npm run build
+```
+
+### Step 2: Test locally with MCP clients
+
+Replace the path in your `mcp_settings.json`:
 
 ```json
 {
@@ -30,41 +103,38 @@ Since the package isn't published to npm yet, use the local configuration:
 }
 ```
 
-### Step 2: Get the full path
+### Step 3: Get the full path
 ```bash
 cd /path/to/cursor-background-agent-mcp
 pwd
 # Use this full path + /dist/mcpStdioServer.js in the config above
 ```
 
-## Publishing to npm (For Distribution)
+## Manual Publishing (Fallback)
+
+If automated publishing fails, you can publish manually:
 
 ### Prerequisites
-- npm account
+- npm account with publish rights
 - npm CLI logged in (`npm login`)
 
-### Step 1: Update package.json
+### Steps
 ```bash
-# Change the package name to something unique if needed
-# Update version, description, repository URLs
-```
-
-### Step 2: Test the package locally
-```bash
+# Test the package locally
 npm run build
 npm test
-```
 
-### Step 3: Publish
-```bash
 # Dry run first
 npm publish --dry-run
 
 # If everything looks good, publish
-npm publish
+npm publish --provenance
 ```
 
-### Step 4: After publishing, users can use:
+## After Publishing
+
+Once published to npm, users can install and use the package with:
+
 ```json
 {
   "cursor-background-agents": {
@@ -100,6 +170,12 @@ npm publish
 ### API key issues  
 - Verify your Cursor API key is valid
 - Get it from: https://cursor.com/dashboard?tab=integrations
+
+### GitHub Actions publishing failures
+- Check that `NPM_TOKEN` secret is properly configured
+- Verify the npm token has publish permissions
+- Ensure the package version in `package.json` matches the release tag
+- Check the Actions logs for detailed error messages
 
 ### Testing manually
 You can test the server works by running:

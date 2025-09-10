@@ -39,11 +39,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/cursor-background-agent-mcp-server.git"
+    "url": "https://github.com/samuelbalogh/cursor-background-agent-mcp.git"
   },
-  "homepage": "https://github.com/your-org/cursor-background-agent-mcp-server#readme",
+  "homepage": "https://github.com/samuelbalogh/cursor-background-agent-mcp#readme",
   "bugs": {
-    "url": "https://github.com/your-org/cursor-background-agent-mcp-server/issues"
+    "url": "https://github.com/samuelbalogh/cursor-background-agent-mcp/issues"
   },
   "dependencies": {
     "ajv": "^8.17.1",
