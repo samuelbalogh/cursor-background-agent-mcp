@@ -82,9 +82,10 @@ Replace the path in your `mcp_settings.json`:
 ```json
 {
   "cursor-background-agents": {
-    "command": "node",
+    "command": "npx",
     "args": [
-      "/path/to/your/cursor-background-agent-mcp/dist/mcpStdioServer.js"
+      "-y",
+      "cursor-background-agent-mcp-server"
     ],
     "env": {
       "CURSOR_API_KEY": "your-actual-cursor-api-key"
@@ -97,18 +98,17 @@ Replace the path in your `mcp_settings.json`:
     ],
     "alwaysAllow": [
       "getAgentStatus",
-      "getAgentConversation"
+      "getAgentConversation",
+      "listAgents",
+      "listModels",
+      "listRepositories"
     ]
   }
 }
 ```
 
-### Step 3: Get the full path
-```bash
-cd /path/to/cursor-background-agent-mcp
-pwd
-# Use this full path + /dist/mcpStdioServer.js in the config above
-```
+**📝 Now uses `npx -y` for easy setup!**
+No need to build or specify a full path—just ensure you have [Node.js](https://nodejs.org/) and npm installed.
 
 ## Manual Publishing (Fallback)
 
