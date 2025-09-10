@@ -16,6 +16,15 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           cache: 'npm'
       - run: npm ci
+      - name: Update package.json version
+        run: |
+          # Get the release tag name (without 'v' prefix if present)
+          VERSION=${GITHUB_REF_NAME#v}
+          # Update package.json version
+          npm version $VERSION --no-git-tag-version
+          echo "Updated package.json version to $VERSION"
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
       - run: npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
