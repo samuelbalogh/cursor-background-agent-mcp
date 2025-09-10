@@ -1,0 +1,22 @@
+{
+  "cursor-background-agents": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "cursor-background-agent-mcp-server"
+    ],
+    "env": {
+      "CURSOR_API_KEY": "YOUR_CURSOR_API_KEY_HERE"
+    },
+    "disabled": false,
+    "autoApprove": [
+      "launchAgent",
+      "listAgents", 
+      "listModels"
+    ],
+    "alwaysAllow": [
+      "getAgentStatus",
+      "getAgentConversation"
+    ]
+  }
+}
