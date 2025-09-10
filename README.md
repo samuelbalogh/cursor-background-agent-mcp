@@ -42,19 +42,9 @@ The server follows clean architecture principles with clear dependency inversion
 
 ### Option 1: Use with VS Code / Kilo Code Extension (Recommended)
 
-**⚠️ IMPORTANT: Since this package isn't published to npm yet, use the local configuration below:**
+1. **Get your Cursor API key** from [Cursor Dashboard → Integrations](https://cursor.com/dashboard?tab=integrations)
 
-1. **Build the project:**
-```bash
-git clone <this-repo>
-cd cursor-background-agent-mcp
-npm install
-npm run build
-```
-
-2. **Get your Cursor API key** from [Cursor Dashboard → Integrations](https://cursor.com/dashboard?tab=integrations)
-
-3. **Add to your MCP settings** in VS Code:
+2. **Add to your MCP settings** in VS Code:
    - Open VS Code
    - Go to the Kilo Code extension settings
    - Add this configuration to your `mcp_settings.json`:
@@ -87,10 +77,7 @@ npm run build
 }
 ```
 
-**📝 Now uses `npx -y` for easy setup!**
-No need to build or specify a full path—just ensure you have [Node.js](https://nodejs.org/) and npm installed.
-
-4. **Start using the tools** in your Kilo Code chat! The server will automatically start when needed.
+3. **Start using the tools** in your Kilo Code chat! The server will automatically start when needed.
 
 ### Option 2: Manual Installation
 
