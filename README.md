@@ -368,6 +368,10 @@ Environment variables:
 
 For detailed API documentation, see the [Cursor Background Agents API docs](https://docs.cursor.com/en/background-agent/api/overview).
 
+## Publishing
+
+This package is published to npm via automated GitHub Actions workflows. For detailed publishing instructions, see [PUBLISHING.md](PUBLISHING.md).
+
 ## Contributing
 
 1. Fork the repository
